@@ -48,8 +48,9 @@ One document per open Linear issue (doc id = issue key, e.g. `ABC-123`).
 | `status` | string | Linear status name (Backlog, Todo, In Progress, In Review, ...). |
 | `owner` | `{ kind: "user", name }` or null | Linear assignee display name. |
 | `due` | `YYYY-MM-DD` or null | |
+| `size` | `"1"` \| `"2"` \| `"3"` \| `"5"` \| `"8"` \| `"L"` \| `"XL"` or null | The Linear estimate, or `L` / `XL` from the `t-size-l` / `t-size-xl` label. Every issue should have exactly one. |
 | `bucket` | `today` \| `this_week` \| `next_iteration` \| `someday` \| `unscheduled` \| `done` | Derived from `due`, see below. |
-| `flags` | string[] | `no_date`, `overdue`, `stale`, `blocker`. |
+| `flags` | string[] | `no_date`, `overdue`, `stale`, `blocker`, `unsized` (no estimate and no size label, or both). |
 | `github` | `{ issue_url, issue_state, pr_url, pr_state }` or null | |
 | `updated_at` | ISO datetime | |
 | `bucket_request`, `bucket_request_at` | string, ISO | Set by the page when you drag a card. The brief applies it in Linear and clears it. |
