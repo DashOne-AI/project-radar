@@ -14,10 +14,11 @@ Makes the radar's `items` match Linear. Linear is the source of truth; the radar
 
 ## Steps
 
-1. **Read Linear.** `list_issues` for the team with state `backlog`, `unstarted` and `started`, `limit` 250, paging with the cursor until `hasNextPage` is false. Ask only for the fields you need: `id`, `status`, `assignee`, `dueDate`, `project` (add `title`, `url` only for issues not in the radar yet).
+1. **Read Linear.** `list_issues` for the team with state `backlog`, `unstarted` and `started`, `limit` 250, paging with the cursor until `hasNextPage` is false. Ask only for the fields you need: `id`, `status`, `assignee`, `dueDate`, `project`, `estimate`, `labels` (add `title`, `url` only for issues not in the radar yet).
 2. **Read the radar.** List `items` with `out_dir` so documents land in files, not in the conversation. Keep each document's `version`.
 3. **Diff** in a script, not by hand:
-   - Existing item, changed `owner`, `status` or `due` → `update` with only the changed fields, plus `updated_at`. When `due` changes, recompute `bucket` and the `no_date` / `overdue` flags (rules in `docs/db-schema.md`). Never touch an item that has a pending `bucket_request` or `status_request`.
+   - Size: `size` is the estimate as a string (`"1"` to `"8"`), else `"L"` / `"XL"` from the `t-size-l` / `t-size-xl` label, else null. Add the `unsized` flag when an issue has neither or both, and drop it when that is fixed.
+   - Existing item, changed `owner`, `status`, `due` or `size` → `update` with only the changed fields, plus `updated_at`. When `due` changes, recompute `bucket` and the `no_date` / `overdue` flags (rules in `docs/db-schema.md`). Never touch an item that has a pending `bucket_request` or `status_request`.
    - If `only_listed_projects` is true, ignore Linear issues whose project is not in the radar's projects, and treat radar items from other projects as closed.
    - Open in Linear, missing in the radar → `set` a new item. Map the Linear project name to a radar slug through `config/main.projects` or `projects/*.linear_project`. If there is no radar project, put it under `general` and tell the user.
    - In the radar, not open in Linear anymore → set `bucket: "done"` and its final status. Do not delete.

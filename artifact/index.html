@@ -176,7 +176,7 @@ button.dot:hover{transform:scale(1.12);box-shadow:0 0 0 3px var(--surface-tinted
 .ref{font:500 .66rem var(--f-mono);letter-spacing:.04em;color:var(--text-strong);background:var(--surface-alt);padding:2px 6px;border-radius:var(--r-sm)}
 .flag{font:500 .6rem var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:var(--r-sm);background:var(--surface-alt);color:var(--text-default)}
 .flag.overdue,.flag.blocker,.flag.ci_failed,.flag.deploy_failed{background:var(--error-bg);color:var(--error)}
-.flag.no_date,.flag.stale,.flag.pr_open{background:var(--warning-bg);color:var(--warning)}
+.flag.no_date,.flag.stale,.flag.pr_open,.flag.unsized{background:var(--warning-bg);color:var(--warning)}
 .it select{font:inherit;font-size:.74rem;background:var(--surface-page);color:var(--text-default);border:1px solid var(--border-default);border-radius:var(--r-sm);padding:3px 6px;margin-left:auto}
 .moved{font-size:.74rem;color:var(--success)}
 .empty{color:var(--text-muted);font-size:.84rem;padding:6px 4px}
@@ -679,7 +679,7 @@ const BUCKETS=[["today","Today"],["this_week","This week"],["next_iteration","Ne
 const BL=Object.fromEntries(BUCKETS);
 const S={meta:null,projects:[],items:[],questions:[],inbox:[],filter:"all",fp:new Set(),fu:new Set(),openCards:new Set(),closedCards:new Set(),pending:{}};
 let db=null,mcp=null;
-const RADAR_VERSION="1.0.0";
+const RADAR_VERSION="1.1.0";
 /* Instance config. Lives in the db doc config/app, written by the radar-setup skill. Nothing user specific is hard-coded below. */
 const CFG={brand:"",mark:"",brief_trigger:"",linear_team:"",linear_workspace:"",calendars:["primary"],people:[],stopwords:[],
   brew:{enabled:false,supabase_project:"",label:"Daily Brew"},
@@ -1515,7 +1515,7 @@ function fullRow(i){
   const pend=S.pending[i.id];
   const msg=pend?`<span class="st-msg ${pend.kind}">${esc(pend.text)}</span>`:(i.status_request?`<span class="st-msg wait">→ ${esc(i.status_request)} at next brief</span>`:(i.bucket_request?`<span class="moved">→ ${esc(BL[i.bucket_request]||"Done")} at next brief</span>`:""));
   return `<div class="row2 ${isOD(i)?"od":""}"><span class="t"><a ${ext(i.url||"#")}>${esc(i.title)}</a></span>${ctl}
-    <span class="m"><span class="ref">${esc(i.kind==="idea"?"IDEA":i.ref||i.kind)}</span>${i.status?`<span>${esc(i.status)}</span>`:""}${ownerTag(i)}<span class="mono">${fmtD(i.due)}</span>${flags}${ghl?` · ${ghl}`:""}${msg}${ownMsg(i)}</span></div>`;
+    <span class="m"><span class="ref">${esc(i.kind==="idea"?"IDEA":i.ref||i.kind)}</span>${i.status?`<span>${esc(i.status)}</span>`:""}${ownerTag(i)}<span class="mono">${fmtD(i.due)}</span>${i.size?`<span class="mono" title="Size">${esc(/^\d+$/.test(String(i.size))?i.size+" pt":i.size)}</span>`:""}${flags}${ghl?` · ${ghl}`:""}${msg}${ownMsg(i)}</span></div>`;
 }
 
 
